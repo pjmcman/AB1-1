@@ -64,7 +64,10 @@
     <!-- About -->
     <section class="section" id="about">
       <div class="container about">
-        <h2 class="section__title reveal">소개</h2>
+        <div class="reveal">
+          <h2 class="section__title">소개</h2>
+          <img src="images/onkiro-mark.png" alt="김해순 프로필 이미지, 온기로 로고" class="about__img" width="159" height="192">
+        </div>
         <div class="about__text reveal">
           <p class="about__lead">온기로 대표이사 김해순입니다. 충남 홍성에서 비어 있는 집을 고쳐, 사람이 머무는 집으로 되살립니다.</p>
           <p>온기로의 첫 집은 1979년에 지어진 집입니다. 오래된 집이 지나온 시간은 남기고, 머무는 데 필요한 편리함을 더했습니다.</p>
@@ -77,7 +80,6 @@
     <section class="section section--alt" id="onkiro">
       <div class="container">
         <div class="onkiro__head reveal">
-          <img src="images/onkiro-mark.png" alt="온기로 로고" width="159" height="192" class="onkiro__mark">
           <div>
             <h2 class="section__title">온기로</h2>
             <p class="section__desc">빈집을 발견한 순간부터 첫 손님을 맞는 날까지 함께하는 빈집 재생 서비스입니다.</p>
@@ -165,8 +167,8 @@
             <textarea id="message" name="message" rows="5"></textarea>
             <p class="form__error" id="message-error" aria-live="polite"></p>
           </div>
-          <button type="submit" class="btn btn--primary form__submit">메일 앱으로 보내기</button>
-          <p class="form__success" id="form-success" aria-live="polite"></p>
+          <button type="submit" class="btn btn--primary form__submit" id="form-submit">보내기</button>
+          <p class="form__status" id="form-status" aria-live="polite"></p>
         </form>
       </div>
     </section>

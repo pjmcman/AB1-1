@@ -189,6 +189,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .section__title { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.35; margin-bottom: var(--space-md); }
 .section__desc { max-width: 36em; color: var(--color-text-muted); margin-bottom: var(--space-md); }
 
+.about__img { width: 140px; height: 140px; padding: 24px; object-fit: contain; background: #fff; border-radius: 50%; box-shadow: var(--shadow-card); margin-bottom: var(--space-md); }
 .about__text { max-width: 38em; }
 .about__text p + p { margin-top: var(--space-sm); }
 .about__lead { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.6; }
@@ -196,8 +197,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .onkiro__head { display: flex; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md); }
 .onkiro__head .section__title { margin-bottom: var(--space-xs); }
 .onkiro__head .section__desc { margin-bottom: 0; }
-.onkiro__mark { width: 64px; flex-shrink: 0; }
-[data-theme="dark"] .onkiro__mark { background: #f6f5f0; padding: 8px; border-radius: 8px; }
 
 .steps { list-style: none; counter-reset: step; display: grid; gap: var(--space-md); }
 .step { counter-increment: step; border-top: 2px solid var(--color-clay); padding-top: var(--space-sm); }
@@ -240,8 +239,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
-.card:hover { border-color: var(--color-primary); }
+.card:hover { border-color: var(--color-primary); box-shadow: var(--shadow-card-hover); }
 .card__title { font-size: var(--fs-lg); word-break: break-word; }
 .card__title a:hover { color: var(--color-primary); }
 .card__desc { flex: 1; color: var(--color-text-muted); font-size: var(--fs-sm); }
@@ -295,8 +295,10 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .form__group.invalid textarea { border-color: var(--color-error); }
 .form__error { min-height: 1.3em; font-size: var(--fs-sm); color: var(--color-error); margin-top: 2px; }
 .form__submit { width: 100%; }
-.form__success { margin-top: var(--space-sm); color: var(--color-success); font-weight: 500; }
-.form__success:empty { display: none; }
+.form__submit:disabled { opacity: 0.6; cursor: progress; }
+.form__status { margin-top: var(--space-sm); color: var(--color-success); font-weight: 500; }
+.form__status--error { color: var(--color-error); }
+.form__status:empty { display: none; }
 
 /* =========================================================
    9. Footer
@@ -329,7 +331,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 /* =========================================================
    11. 스크롤 애니메이션
    ========================================================= */
-.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease, border-color var(--transition); }
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease, border-color var(--transition), box-shadow var(--transition); }
 .reveal.visible { opacity: 1; transform: none; }
 
 @media (scripting: none) { .reveal { opacity: 1; transform: none; } }

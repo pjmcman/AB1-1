@@ -4,6 +4,7 @@
 const CONFIG = {
   GITHUB_USERNAME: 'pjmcman',
   CONTACT_EMAIL: 'onkiro@naver.com',
+  FORM_ENDPOINT: 'https://formspree.io/f/xyejdjaa',
   SCROLL_TOP_THRESHOLD: 300, // 이 값(px) 이상 스크롤 시 스크롤 탑 버튼 표시
   NAV_SCROLL_THRESHOLD: 60, // 이 값(px) 이상 스크롤 시 네비게이션 배경 변경
   REVEAL_THRESHOLD: 0.2, // Intersection Observer 임계값
@@ -37,7 +38,8 @@ const projectsList = document.querySelector('#projects-list');
 const projectsStatus = document.querySelector('#projects-status');
 const filtersEl = document.querySelector('#filters');
 const form = document.querySelector('#contact-form');
-const formSuccess = document.querySelector('#form-success');
+const formStatus = document.querySelector('#form-status');
+const formSubmit = document.querySelector('#form-submit');
 
 /* =========================================================
    1. 다크 모드 — 이벤트 → 테마 상태 변경 → 전체 스타일 변경
@@ -363,7 +365,26 @@ const validators = {
 const formState = {
   errors: { name: '', email: '', message: '' },
   touched: { name: false, email: false, message: false },
-  submitted: false,
+  status: 'idle', // 'sending' | 'success' | 'error'
+};
+
+const FORM_MESSAGES = {
+  idle: '',
+  sending: '보내는 중입니다...',
+  success: '메시지를 보냈습니다. 감사합니다!',
+  error: `메시지를 보내지 못했습니다. 잠시 후 다시 시도하거나 ${CONFIG.CONTACT_EMAIL}로 보내 주세요.`,
+};
+
+const renderFormStatus = () => {
+  const { status } = formState;
+  formStatus.textContent = FORM_MESSAGES[status];
+  formStatus.classList.toggle('form__status--error', status === 'error');
+  formSubmit.disabled = status === 'sending';
+};
+
+const setFormStatus = (status) => {
+  formState.status = status;
+  renderFormStatus();
 };
 
 const renderFormErrors = () => {
@@ -375,9 +396,6 @@ const renderFormErrors = () => {
     input.setAttribute('aria-invalid', String(Boolean(show)));
     if (show) input.setAttribute('aria-describedby', `${field}-error`);
   });
-  formSuccess.textContent = formState.submitted
-    ? `메일 앱에서 내용을 확인하고 보내 주세요. 열리지 않으면 ${CONFIG.CONTACT_EMAIL}로 보내 주셔도 됩니다.`
-    : '';
 };
 
 const validateField = (field) => {
@@ -389,13 +407,14 @@ const initForm = () => {
     const { name } = target;
     if (!validators[name]) return;
     formState.touched[name] = true;
-    formState.submitted = false;
+    if (formState.status !== 'sending') setFormStatus('idle');
     validateField(name);
     renderFormErrors();
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (formState.status === 'sending') return;
     Object.keys(validators).forEach((field) => {
       formState.touched[field] = true;
       validateField(field);
@@ -403,19 +422,31 @@ const initForm = () => {
 
     const firstInvalid = Object.keys(formState.errors).find((field) => formState.errors[field]);
     if (firstInvalid) {
-      formState.submitted = false;
+      setFormStatus('idle');
       renderFormErrors();
       form.elements[firstInvalid].focus();
       return;
     }
 
-    // 성공: 작성한 내용을 담아 메일 앱을 연다. 열리지 않을 수 있으므로 입력값은 지우지 않는다.
-    const { name, email, message } = form.elements;
-    const subject = encodeURIComponent(`[소개 사이트] ${name.value.trim()}님의 메시지`);
-    const body = encodeURIComponent(`${message.value.trim()}\n\n답장받을 이메일: ${email.value.trim()}`);
-    window.location.href = `mailto:${CONFIG.CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    formState.submitted = true;
     renderFormErrors();
+    setFormStatus('sending');
+
+    try {
+      const response = await fetch(CONFIG.FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+      if (!response.ok) throw new Error(`전송 실패 (HTTP ${response.status})`);
+
+      form.reset();
+      Object.keys(formState.touched).forEach((field) => { formState.touched[field] = false; });
+      renderFormErrors();
+      setFormStatus('success');
+    } catch (error) {
+      // 다시 보낼 수 있도록 입력값은 지우지 않는다.
+      setFormStatus('error');
+    }
   });
 };
 

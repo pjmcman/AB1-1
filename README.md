@@ -29,7 +29,7 @@ AB1-1/
 ## 주요 기능
 
 ### 섹션
-Hero(인사말·CTA·타이핑 효과) / 소개 / 온기로(하는 일·스테이 사진) / 기술 / 프로젝트(GitHub API) / 연락(메일 폼) / Footer
+Hero(인사말·CTA·타이핑 효과) / 소개 / 온기로(하는 일·스테이 사진) / 기술 / 프로젝트(GitHub API) / 연락(문의 폼) / Footer
 
 ### 인터랙션
 - **햄버거 메뉴**: 768px 미만에서 표시, `classList.toggle('active')`로 열고 닫음. 메뉴 클릭·바깥 클릭 시 닫힘
@@ -38,7 +38,7 @@ Hero(인사말·CTA·타이핑 효과) / 소개 / 온기로(하는 일·스테�
 - **네비게이션 배경 변경**: 스크롤 **60px** 이상에서 `.scrolled` 클래스로 배경색 변경
 - **다크 모드**: 토글 시 `data-theme` 전환, `localStorage`에 저장되어 새로고침 후에도 유지
 - **스크롤 애니메이션**: Intersection Observer, **threshold 0.2**
-- **폼 유효성 검사**: 필수값 / 이메일 형식 / 메시지 10자 이상, 필드 아래 에러 메시지, `preventDefault()` 후 작성한 내용을 담아 메일 앱 열기(`mailto:`)
+- **폼 유효성 검사**: 필수값 / 이메일 형식 / 메시지 10자 이상, 필드 아래 에러 메시지, `preventDefault()` 후 Formspree로 전송, 전송 중·성공·실패 메시지
 
 ### 기준값 (js/main.js의 `CONFIG`)
 
@@ -67,7 +67,7 @@ Hero(인사말·CTA·타이핑 효과) / 소개 / 온기로(하는 일·스테�
 | --- | --- | --- | --- |
 | 1 | 테마 버튼 `click` | `themeState.theme` | `renderTheme()` → `data-theme` 속성, 아이콘 교체 |
 | 2 | 페이지 로드 / 재시도 `click` | `projectState.status` (`loading`/`success`/`error`/`empty`) | `renderProjects()` → 스피너/카드/에러/빈 상태 |
-| 3 | 폼 `input` / `submit` | `formState.errors`, `touched`, `submitted` | `renderFormErrors()` → 에러 메시지·`.invalid`·성공 메시지 |
+| 3 | 폼 `input` / `submit` | `formState.errors`, `touched`, `status` (`idle`/`sending`/`success`/`error`) | `renderFormErrors()`, `renderFormStatus()` → 에러 메시지·`.invalid`·전송 상태 |
 | 4 | 언어 필터 `click` | `projectState.filter` | `renderProjects()` → `filter()`된 카드 목록 |
 
 상태를 바꾸는 함수(`setTheme`, `setProjectState`)가 항상 렌더 함수를 호출하도록 구성해, React의 `setState → re-render` 구조를 미리 흉내 냈습니다.
@@ -84,7 +84,7 @@ Hero(인사말·CTA·타이핑 효과) / 소개 / 온기로(하는 일·스테�
 - [x] 언어별 프로젝트 필터링 (`array.filter()`)
 - [x] Hero 타이핑 효과
 - [x] 시스템 다크 모드 감지 (`prefers-color-scheme`, 저장된 사용자 선택이 우선)
-- [ ] 폼 서버 전송 (Formspree/EmailJS) — 현재는 메일 앱을 여는 방식
+- [x] 폼 실제 전송 (Formspree, `fetch` + `async/await`)
 
 ## 스크린샷
 
