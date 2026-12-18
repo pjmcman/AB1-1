@@ -1,6 +1,6 @@
-# 반응형 포트폴리오 웹사이트
+# 온기로 대표이사 김해순 소개 사이트
 
-외부 라이브러리 없이 **순수 HTML / CSS / JavaScript**로 만든 반응형 포트폴리오입니다.
+외부 라이브러리 없이 **순수 HTML / CSS / JavaScript**로 만든 반응형 소개 사이트입니다. 내용은 [onkiro.kr](https://onkiro.kr)을 바탕으로 했습니다.
 GitHub API로 저장소 목록을 불러오고, "**사용자 이벤트 → 상태 변경 → 화면 업데이트**" 흐름을 직접 구현했습니다.
 
 - **배포 URL**: https://pjmcman.github.io/AB1-1/
@@ -13,7 +13,7 @@ GitHub API로 저장소 목록을 불러오고, "**사용자 이벤트 → 상�
 | 마크업 | HTML5 시맨틱 태그 (`header`, `nav`, `main`, `section`, `article`, `footer`) |
 | 스타일 | CSS3 (CSS 변수, Flexbox, Grid, Media Query, Transition/Animation) |
 | 스크립트 | Vanilla JavaScript (ES6+, fetch, async/await, Intersection Observer, localStorage) |
-| 외부 리소스 | Google Fonts (Noto Sans KR), Font Awesome 아이콘 *(허용 범위)* |
+| 외부 리소스 | Google Fonts (Gowun Batang, Noto Sans KR), Font Awesome 아이콘 *(허용 범위)* |
 | 배포 | GitHub Pages |
 
 ## 폴더 구조
@@ -23,13 +23,13 @@ AB1-1/
 ├── index.html          # 메인 페이지
 ├── css/style.css       # 스타일시트 (모바일 퍼스트)
 ├── js/main.js          # 모든 인터랙션 (defer 로드)
-└── images/             # 프로필 이미지, 스크린샷
+└── images/             # 로고, 스테이 사진, 스크린샷
 ```
 
 ## 주요 기능
 
 ### 섹션
-Hero(인사말·CTA·타이핑 효과) / About(프로필 이미지·소개) / Skills / Projects(GitHub API) / Contact(문의 폼) / Footer(저작권·소셜 링크)
+Hero(인사말·CTA·타이핑 효과) / 소개 / 온기로(하는 일·스테이 사진) / 기술 / 프로젝트(GitHub API) / 연락(메일 폼) / Footer
 
 ### 인터랙션
 - **햄버거 메뉴**: 768px 미만에서 표시, `classList.toggle('active')`로 열고 닫음. 메뉴 클릭·바깥 클릭 시 닫힘
@@ -38,7 +38,7 @@ Hero(인사말·CTA·타이핑 효과) / About(프로필 이미지·소개) / Sk
 - **네비게이션 배경 변경**: 스크롤 **60px** 이상에서 `.scrolled` 클래스로 배경색 변경
 - **다크 모드**: 토글 시 `data-theme` 전환, `localStorage`에 저장되어 새로고침 후에도 유지
 - **스크롤 애니메이션**: Intersection Observer, **threshold 0.2**
-- **폼 유효성 검사**: 필수값 / 이메일 형식 / 메시지 10자 이상, 필드 아래 에러 메시지, `preventDefault()` 후 성공 메시지
+- **폼 유효성 검사**: 필수값 / 이메일 형식 / 메시지 10자 이상, 필드 아래 에러 메시지, `preventDefault()` 후 작성한 내용을 담아 메일 앱 열기(`mailto:`)
 
 ### 기준값 (js/main.js의 `CONFIG`)
 
@@ -55,9 +55,11 @@ Hero(인사말·CTA·타이핑 효과) / About(프로필 이미지·소개) / Sk
 | 상태 | UI |
 | --- | --- |
 | loading | 스피너 + "로딩 중..." |
-| success | 카드 리스트 (Grid `auto-fit` + `minmax(260px, 1fr)`) |
+| success | 카드 리스트 (Grid `auto-fit` + `minmax(min(260px, 100%), 1fr)`) |
 | error | "프로젝트를 불러올 수 없습니다" + **다시 시도** 버튼 (403 레이트 리밋·404·네트워크 오류 구분) |
 | empty | "표시할 프로젝트가 없습니다" |
+
+저장소 제목과 설명은 `js/main.js`의 `PROJECT_INFO`에서 관리합니다. 여기에도 없고 GitHub 설명도 없는 저장소는 표시하지 않습니다.
 
 ## 상태 → 렌더링 흐름
 
@@ -73,7 +75,7 @@ Hero(인사말·CTA·타이핑 효과) / About(프로필 이미지·소개) / Sk
 ## 설계 메모
 
 - **시맨틱 구조**: 페이지 골격은 `header/nav/main/footer`, 주제 단위는 `section`, 독립적으로 의미를 가지는 프로젝트 카드는 `article`로 구분했습니다.
-- **Flexbox vs Grid**: 한 방향 정렬(네비게이션, 버튼 그룹, About)은 Flexbox, 행·열 2차원 배치(Skills, Projects 카드)는 Grid를 사용했습니다.
+- **Flexbox vs Grid**: 한 방향 정렬(네비게이션, 버튼 그룹)은 Flexbox, 행·열 2차원 배치(Hero, 온기로 단계, 프로젝트 카드)는 Grid를 사용했습니다.
 - **ES6+**: 화살표 함수, 템플릿 리터럴(카드 HTML 생성), 구조분해 할당(`({ name, html_url, ... }) =>`), `map`/`filter`/`forEach`, `Set`, 기본 매개변수를 사용했습니다.
 - **코드 규칙**: `var` 미사용, HTML `onclick` 미사용(모두 `addEventListener`), 인라인 `style` 미사용.
 
@@ -82,7 +84,7 @@ Hero(인사말·CTA·타이핑 효과) / About(프로필 이미지·소개) / Sk
 - [x] 언어별 프로젝트 필터링 (`array.filter()`)
 - [x] Hero 타이핑 효과
 - [x] 시스템 다크 모드 감지 (`prefers-color-scheme`, 저장된 사용자 선택이 우선)
-- [ ] 폼 실제 전송 (Formspree/EmailJS)
+- [ ] 폼 서버 전송 (Formspree/EmailJS) — 현재는 메일 앱을 여는 방식
 
 ## 스크린샷
 

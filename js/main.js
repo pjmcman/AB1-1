@@ -3,11 +3,26 @@
    ========================================================= */
 const CONFIG = {
   GITHUB_USERNAME: 'pjmcman',
+  CONTACT_EMAIL: 'onkiro@naver.com',
   SCROLL_TOP_THRESHOLD: 300, // 이 값(px) 이상 스크롤 시 스크롤 탑 버튼 표시
   NAV_SCROLL_THRESHOLD: 60, // 이 값(px) 이상 스크롤 시 네비게이션 배경 변경
   REVEAL_THRESHOLD: 0.2, // Intersection Observer 임계값
   THEME_STORAGE_KEY: 'theme',
 };
+
+/* 저장소 이름만으로는 내용을 알기 어려워 제목과 설명을 붙인다. 적힌 순서대로 먼저 표시된다. */
+const PROJECT_INFO = {
+  'B2-3': { title: '온기로 웹 서비스', desc: '온기로를 소개하고 AI로 빈집 상담을 해 주는 웹사이트' },
+  'M1-2': { title: '온기로 객실 관리자', desc: '가상 예약 데이터로 객실 현황을 분석하고 AI에게 물어보는 관리자 웹앱' },
+  'M1-1': { title: '홍성군 관광객 분석', desc: '시뮬레이션 데이터로 관광객 추세와 계절성을 살펴본 분석 연습' },
+  'B1-2': { title: '온기로 브랜드 광고', desc: '이미지, 영상, 음악, 내레이션을 AI 도구로 만든 짧은 광고' },
+  'B1-3': { title: '이메일 자동화', desc: '중요한 메일을 골라내고 답장 초안을 쓰는 노코드 자동화' },
+  'AB1-1': { title: '이 소개 사이트', desc: '라이브러리 없이 HTML, CSS, JavaScript로 만든 반응형 사이트' },
+  'E1-3': { title: 'Mini NPU 시뮬레이터', desc: 'MAC 연산으로 패턴을 판정하는 Python 콘솔 프로그램' },
+  'git-quiz-mission': { title: '나만의 퀴즈 게임', desc: '문제를 풀고 추가하고 최고 점수를 저장하는 Python 콘솔 게임' },
+  'E1-1': { title: '개발 환경 구축', desc: '터미널, Docker, Git으로 어디서나 같은 실행 환경 만들기' },
+};
+const HIDDEN_REPOS = ['B1-1']; // 연동 확인용 저장소
 
 /* =========================================================
    DOM 요소 선택
@@ -150,7 +165,9 @@ const observeReveal = (elements) => {
    ========================================================= */
 const initTyping = () => {
   const el = document.querySelector('#typing-text');
-  const phrases = ['Frontend Developer', 'HTML · CSS · JavaScript', '이벤트 → 상태 → 렌더링'];
+  const phrases = ['진단합니다', '고칩니다', '다시 엽니다'];
+  // 움직임 줄이기 설정이면 HTML에 적힌 문구를 그대로 둔다.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let phraseIndex = 0;
   let charIndex = 0;
   let deleting = false;
@@ -198,20 +215,28 @@ const formatDate = (iso) => new Date(iso).toLocaleDateString('ko-KR', {
 });
 
 // map: GitHub 데이터 → HTML 카드
-const createCard = ({ name, html_url, description, language, stargazers_count, forks_count, updated_at }) => `
+const createCard = ({ name, html_url, homepage, description, language, updated_at }) => {
+  const { title = name, desc = description } = PROJECT_INFO[name] || {};
+  const hasLive = /^https?:\/\//.test(homepage || '');
+  return `
   <article class="card reveal">
     <h3 class="card__title">
-      <a href="${html_url}" target="_blank" rel="noopener">${escapeHTML(name)}</a>
+      <a href="${escapeHTML(html_url)}" target="_blank" rel="noopener">${escapeHTML(title)}</a>
     </h3>
-    <p class="card__desc">${escapeHTML(description || '설명이 없습니다.')}</p>
+    <p class="card__desc">${escapeHTML(desc)}</p>
+    ${hasLive ? `<a class="card__live" href="${escapeHTML(homepage)}" target="_blank" rel="noopener">사이트 열기</a>` : ''}
     <div class="card__meta">
-      ${language ? `<span class="card__lang"><i class="fa-solid fa-code" aria-hidden="true"></i>${escapeHTML(language)}</span>` : ''}
-      <span><i class="fa-solid fa-star" aria-hidden="true"></i>${stargazers_count}</span>
-      <span><i class="fa-solid fa-code-fork" aria-hidden="true"></i>${forks_count}</span>
-      <span><i class="fa-regular fa-clock" aria-hidden="true"></i>${formatDate(updated_at)}</span>
+      ${language ? `<span class="card__lang">${escapeHTML(language)}</span>` : ''}
+      <span>${formatDate(updated_at)} 업데이트</span>
     </div>
   </article>
 `;
+};
+
+const projectOrder = ({ name }) => {
+  const index = Object.keys(PROJECT_INFO).indexOf(name);
+  return index === -1 ? Infinity : index;
+};
 
 const getLanguages = (repos) => ['All', ...new Set(repos.map(({ language }) => language).filter(Boolean))];
 
@@ -224,7 +249,7 @@ const renderFilters = () => {
   filtersEl.innerHTML = getLanguages(repos)
     .map((lang) => `
       <button type="button" class="filter-btn ${lang === filter ? 'active' : ''}"
-              data-lang="${escapeHTML(lang)}" aria-pressed="${lang === filter}">${escapeHTML(lang)}</button>
+              data-lang="${escapeHTML(lang)}" aria-pressed="${lang === filter}">${lang === 'All' ? '전체' : escapeHTML(lang)}</button>
     `)
     .join('');
 };
@@ -290,8 +315,12 @@ const fetchRepos = async () => {
 
     const data = await response.json();
     const repos = data
-      .filter(({ fork }) => !fork)
-      .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.updated_at) - new Date(a.updated_at));
+      // 소개할 설명이 있는 저장소만 보여준다.
+      .filter(({ fork, name, description }) => !fork && !HIDDEN_REPOS.includes(name) && (PROJECT_INFO[name] || description))
+      .sort((a, b) => {
+        const [x, y] = [projectOrder(a), projectOrder(b)];
+        return x === y ? new Date(b.updated_at) - new Date(a.updated_at) : x - y;
+      });
 
     setProjectState({ repos, filter: 'All', status: repos.length ? 'success' : 'empty' });
   } catch (error) {
@@ -346,7 +375,9 @@ const renderFormErrors = () => {
     input.setAttribute('aria-invalid', String(Boolean(show)));
     if (show) input.setAttribute('aria-describedby', `${field}-error`);
   });
-  formSuccess.textContent = formState.submitted ? '메시지가 성공적으로 전송되었습니다. 감사합니다! 🎉' : '';
+  formSuccess.textContent = formState.submitted
+    ? `메일 앱에서 내용을 확인하고 보내 주세요. 열리지 않으면 ${CONFIG.CONTACT_EMAIL}로 보내 주셔도 됩니다.`
+    : '';
 };
 
 const validateField = (field) => {
@@ -378,9 +409,11 @@ const initForm = () => {
       return;
     }
 
-    // 성공: 폼 초기화 후 성공 메시지 표시
-    form.reset();
-    Object.keys(formState.touched).forEach((field) => { formState.touched[field] = false; });
+    // 성공: 작성한 내용을 담아 메일 앱을 연다. 열리지 않을 수 있으므로 입력값은 지우지 않는다.
+    const { name, email, message } = form.elements;
+    const subject = encodeURIComponent(`[소개 사이트] ${name.value.trim()}님의 메시지`);
+    const body = encodeURIComponent(`${message.value.trim()}\n\n답장받을 이메일: ${email.value.trim()}`);
+    window.location.href = `mailto:${CONFIG.CONTACT_EMAIL}?subject=${subject}&body=${body}`;
     formState.submitted = true;
     renderFormErrors();
   });
